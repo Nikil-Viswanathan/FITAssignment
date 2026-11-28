@@ -101,6 +101,11 @@ public class GunShoot : MonoBehaviour
         Fire();
     }
 
+    public void SetShootingMode(FireMode mode)
+{
+    fireMode = mode;
+}
+
     void Fire()
     {
         if (Time.time < nextFireTime || arCamera == null)
