@@ -1,6 +1,7 @@
 {
   "dependencies": {
-    "com.unity.ai.assistant": "2.21.0-pre.2",
+    "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main",
+    "com.unity.ai.assistant": "2.22.0-pre.2",
     "com.unity.ai.inference": "2.6.1",
     "com.unity.cloud.gltfast": "6.21.0",
     "com.unity.feature.development": "1.0.2",
@@ -15,6 +16,7 @@
     "com.unity.xr.arkit": "6.5.0",
     "com.unity.xr.interaction.toolkit": "3.5.1",
     "com.unity.xr.management": "4.6.1",
+    "org.christowm.unity.mcp": "https://github.com/mitchchristow/unity-mcp.git?path=/Packages/org.christowm.unity.mcp",
     "com.unity.modules.accessibility": "1.0.0",
     "com.unity.modules.adaptiveperformance": "1.0.0",
     "com.unity.modules.ai": "1.0.0",

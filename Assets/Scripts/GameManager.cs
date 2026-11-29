@@ -1,23 +1,33 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
 
-    [SerializeField] private float gameLengthSeconds = 60f;
+    [SerializeField, Min(1f)] private float gameLengthSeconds = 60f;
 
     public float TimeRemaining { get; private set; }
     public int Score { get; private set; }
     public int HighScore { get; private set; }
     public bool IsGameOver { get; private set; }
+    public bool IsPaused { get; private set; }
 
     private const string HighScoreKey = "AlienGameHighScore";
+    private const int PointsPerKill = 100;
     private EnemySpawner enemySpawner;
     private GunShoot gunShoot;
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         Instance = this;
+        Time.timeScale = 1f;
         TimeRemaining = gameLengthSeconds;
         HighScore = PlayerPrefs.GetInt(HighScoreKey, 0);
 
@@ -27,39 +37,92 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        if (IsGameOver) return;
+        if (IsGameOver || IsPaused)
+            return;
 
-        TimeRemaining -= Time.deltaTime;
-
+        TimeRemaining = Mathf.Max(0f, TimeRemaining - Time.deltaTime);
         if (TimeRemaining <= 0f)
-        {
-            TimeRemaining = 0f;
             EndGame();
-        }
-    }
-
-    private void EndGame()
-    {
-        IsGameOver = true;
-
-        if (enemySpawner != null)
-            enemySpawner.gameObject.SetActive(false);
-
-        if (gunShoot != null)
-            gunShoot.enabled = false;
     }
 
     public void AddKill()
     {
-        if (IsGameOver) return;
+        if (IsGameOver)
+            return;
 
-        Score++;
-
+        Score += PointsPerKill;
         if (Score > HighScore)
         {
             HighScore = Score;
             PlayerPrefs.SetInt(HighScoreKey, HighScore);
             PlayerPrefs.Save();
+        }
+    }
+
+    public void PauseGame()
+    {
+        if (IsGameOver || IsPaused)
+            return;
+
+        IsPaused = true;
+        Time.timeScale = 0f;
+        if (enemySpawner != null)
+            enemySpawner.SetSpawningEnabled(false);
+    }
+
+    public void ResumeGame()
+    {
+        if (IsGameOver || !IsPaused)
+            return;
+
+        IsPaused = false;
+        Time.timeScale = 1f;
+        if (enemySpawner != null)
+            enemySpawner.SetSpawningEnabled(true);
+    }
+
+    public void RestartGame()
+    {
+        Time.timeScale = 1f;
+        IsPaused = false;
+        IsGameOver = false;
+        Score = 0;
+        TimeRemaining = gameLengthSeconds;
+
+        if (enemySpawner != null)
+            enemySpawner.ResetForNewGame();
+        if (gunShoot != null)
+            gunShoot.SetShootingMode(true);
+    }
+
+    public void ReturnToMainMenu()
+    {
+        Time.timeScale = 1f;
+        IsPaused = false;
+        SceneManager.LoadScene("MainMenu");
+    }
+
+    private void EndGame()
+    {
+        if (IsGameOver)
+            return;
+
+        IsGameOver = true;
+        IsPaused = false;
+        Time.timeScale = 1f;
+
+        if (enemySpawner != null)
+            enemySpawner.SetSpawningEnabled(false);
+        if (gunShoot != null)
+            gunShoot.SetShootingMode(false);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+            Time.timeScale = 1f;
         }
     }
 }

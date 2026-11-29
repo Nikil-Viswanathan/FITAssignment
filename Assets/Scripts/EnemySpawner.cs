@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
@@ -22,19 +23,49 @@ public class EnemySpawner : MonoBehaviour
 
     private int currentEnemies = 0;
     private bool isSpawning = false;
+    private bool spawningEnabled = true;
+    private int spawnGeneration;
+    private Coroutine spawnRoutine;
+    private readonly List<ARAnchor> spawnedAnchors = new List<ARAnchor>();
 
-    void Start()
+    private void OnEnable()
     {
-        StartCoroutine(SpawnRoutine());
+        EnsureSpawnRoutine();
     }
 
-    IEnumerator SpawnRoutine()
+    private void OnDisable()
+    {
+        spawnGeneration++;
+        isSpawning = false;
+        if (spawnRoutine != null)
+        {
+            StopCoroutine(spawnRoutine);
+            spawnRoutine = null;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        DestroySpawnedAnchors();
+    }
+
+    private void EnsureSpawnRoutine()
+    {
+        if (spawnRoutine == null && isActiveAndEnabled)
+            spawnRoutine = StartCoroutine(SpawnRoutine());
+    }
+
+    private IEnumerator SpawnRoutine()
     {
         yield return new WaitForSeconds(initialDelay);
 
         while (true)
         {
-            if (currentEnemies < maxEnemies && !isSpawning)
+            GameManager manager = GameManager.Instance;
+            bool gameAllowsSpawning = manager == null || (!manager.IsPaused && !manager.IsGameOver);
+
+            if (spawningEnabled && gameAllowsSpawning &&
+                currentEnemies < maxEnemies && !isSpawning)
             {
                 SpawnEnemy();
             }
@@ -43,7 +74,7 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
-    async void SpawnEnemy()
+    private async void SpawnEnemy()
     {
         if (arCamera == null || anchorManager == null ||
             enemyPrefabs == null || enemyPrefabs.Length == 0)
@@ -53,6 +84,7 @@ public class EnemySpawner : MonoBehaviour
         }
 
         isSpawning = true;
+        int requestGeneration = spawnGeneration;
 
         try
         {
@@ -76,9 +108,21 @@ public class EnemySpawner : MonoBehaviour
 
             var result = await anchorManager.TryAddAnchorAsync(spawnPose);
 
-            if (!result.status.IsSuccess() || result.value == null)
+            if (this == null)
             {
-                Debug.LogWarning("Failed to create AR Anchor: " + result.status);
+                if (result.value != null)
+                    Destroy(result.value.gameObject);
+                return;
+            }
+
+            if (requestGeneration != spawnGeneration || !isActiveAndEnabled ||
+                !spawningEnabled || !result.status.IsSuccess() || result.value == null)
+            {
+                if (result.value != null)
+                    Destroy(result.value.gameObject);
+
+                if (!result.status.IsSuccess())
+                    Debug.LogWarning("Failed to create AR Anchor: " + result.status);
                 return;
             }
 
@@ -89,6 +133,7 @@ public class EnemySpawner : MonoBehaviour
             enemy.transform.localPosition = Vector3.zero;
             enemy.transform.localRotation = Quaternion.identity;
 
+            spawnedAnchors.Add(anchor);
             currentEnemies++;
 
             Debug.Log("Enemy spawned at " + enemy.transform.position);
@@ -100,7 +145,8 @@ public class EnemySpawner : MonoBehaviour
         }
         finally
         {
-            isSpawning = false;
+            if (this != null && requestGeneration == spawnGeneration)
+                isSpawning = false;
         }
     }
 
@@ -115,5 +161,33 @@ public class EnemySpawner : MonoBehaviour
     public void EnemyDestroyed()
     {
         currentEnemies = Mathf.Max(0, currentEnemies - 1);
+    }
+
+    public void SetSpawningEnabled(bool enabled)
+    {
+        spawningEnabled = enabled;
+        if (enabled)
+            EnsureSpawnRoutine();
+    }
+
+    public void ResetForNewGame()
+    {
+        spawnGeneration++;
+        isSpawning = false;
+        currentEnemies = 0;
+        spawningEnabled = true;
+        DestroySpawnedAnchors();
+        EnsureSpawnRoutine();
+    }
+
+    private void DestroySpawnedAnchors()
+    {
+        for (int i = spawnedAnchors.Count - 1; i >= 0; i--)
+        {
+            if (spawnedAnchors[i] != null)
+                Destroy(spawnedAnchors[i].gameObject);
+        }
+
+        spawnedAnchors.Clear();
     }
 }

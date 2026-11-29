@@ -1,7 +1,6 @@
 
 using UnityEngine;
 using System.Collections;
-using UnityEngine.InputSystem;
 
 public class GunShoot : MonoBehaviour
 {
@@ -13,6 +12,7 @@ public class GunShoot : MonoBehaviour
 
     [Header("Firing Mode")]
     public FireMode fireMode = FireMode.TapToShoot;
+    [SerializeField] private bool shootingEnabled = true;
 
     [Header("Camera")]
     public Camera arCamera;
@@ -45,7 +45,6 @@ public class GunShoot : MonoBehaviour
     private Vector3 targetPosition;
 
     private Coroutine tracerCoroutine;
-    private Coroutine muzzleCoroutine;
 
     void Start()
     {
@@ -61,39 +60,9 @@ public class GunShoot : MonoBehaviour
         }
     }
 
-    void Update()
-
+    private void Update()
     {
-        
         HandleRecoil();
-
-        if (arCamera == null)
-            return;
-
-        // Automatic mode: continuously fire
-        if (fireMode == FireMode.Automatic)
-        {
-            Fire();
-        }
-        // Tap mode: fire once per tap
-        else if (fireMode == FireMode.TapToShoot)
-        {
-            bool pressed = false;
-
-            if (Touchscreen.current != null)
-            {
-                pressed = Touchscreen.current.primaryTouch
-                    .press.wasPressedThisFrame;
-            }
-            else if (Mouse.current != null)
-            {
-                pressed = Mouse.current.leftButton
-                    .wasPressedThisFrame;
-            }
-
-            if (pressed)
-                Fire();
-        }
     }
 
     public void FireButton()
@@ -101,14 +70,23 @@ public class GunShoot : MonoBehaviour
         Fire();
     }
 
-    public void SetShootingMode(FireMode mode)
-{
-    fireMode = mode;
-}
-
-    void Fire()
+    public void SetShootingMode(bool enabled)
     {
-        if (Time.time < nextFireTime || arCamera == null)
+        shootingEnabled = enabled;
+    }
+
+    public void SetShootingMode(FireMode mode)
+    {
+        fireMode = mode;
+        shootingEnabled = true;
+    }
+
+    private void Fire()
+    {
+        GameManager manager = GameManager.Instance;
+        if (!shootingEnabled || Time.timeScale <= 0f ||
+            (manager != null && (manager.IsPaused || manager.IsGameOver)) ||
+            Time.time < nextFireTime || arCamera == null)
             return;
 
         nextFireTime = Time.time + fireRate;
