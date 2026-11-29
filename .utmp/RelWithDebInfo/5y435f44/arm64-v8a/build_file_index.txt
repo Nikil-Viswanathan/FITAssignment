@@ -1,0 +1,2 @@
+C:\Users\sriha\OneDrive\Documents\FITProject\FITAssignment\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary\src\main\cpp\CMakeLists.txt
+C:\Users\sriha\OneDrive\Documents\FITProject\FITAssignment\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary\src\main\cpp\GameActivity\CMakeLists.txt
