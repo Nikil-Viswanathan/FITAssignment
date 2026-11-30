@@ -1,4 +1,4 @@
-
+using UnityEngine.InputSystem;
 using UnityEngine;
 using System.Collections;
 
@@ -61,14 +61,29 @@ public class GunShoot : MonoBehaviour
     }
 
     private void Update()
+{
+    HandleRecoil();
+
+    // Detect touch anywhere on the screen
+    if (Touchscreen.current != null)
     {
-        HandleRecoil();
+        var touch = Touchscreen.current.primaryTouch;
+
+        if (touch.press.wasPressedThisFrame)
+        {
+            Fire();
+        }
     }
 
-    public void FireButton()
+    // Mouse click support for Unity Editor
+    if (Mouse.current != null &&
+        Mouse.current.leftButton.wasPressedThisFrame)
     {
         Fire();
     }
+}
+
+
 
     public void SetShootingMode(bool enabled)
     {

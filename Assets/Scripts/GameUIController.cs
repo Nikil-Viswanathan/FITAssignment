@@ -109,11 +109,6 @@ public class GameUIController : MonoBehaviour
         }
     }
 
-    public void Fire()
-    {
-        if (gunShoot != null)
-            gunShoot.FireButton();
-    }
 
     private void UpdateDisplay()
     {
