@@ -54,7 +54,7 @@ public class GameManager : MonoBehaviour
         );
 
         if (TimeRemaining <= 0f)
-            EndGame(false);
+            EndGame(Score >= TargetScore);
     }
 
     public void AddKill()
@@ -72,11 +72,6 @@ public class GameManager : MonoBehaviour
         }
 
         Debug.Log("Score: " + Score + " / " + TargetScore);
-
-        if (Score >= TargetScore)
-        {
-            EndGame(true);
-        }
     }
 
     public void PauseGame()
