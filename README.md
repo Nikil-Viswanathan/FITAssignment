@@ -1,4 +1,4 @@
-# AR Monster Survival --- Local Setup and Run Guide
+# AR Alien Invasion --- Local Setup and Run Guide
  The project's `ProjectSettings/ProjectVersion.txt` identifies the Editor version, and
 `Packages/manifest.json` specifies its package dependencies. Open the
 project with the recorded Editor version first. Avoid upgrading packages

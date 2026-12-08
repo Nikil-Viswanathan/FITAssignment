@@ -105,6 +105,7 @@ public class GameManager : MonoBehaviour
         backgroundMusic.UnPause();
     }
 
+    
     public void RestartGame()
     {
         Time.timeScale = 1f;
@@ -121,7 +122,17 @@ public class GameManager : MonoBehaviour
 
         if (gunShoot != null)
             gunShoot.SetShootingMode(true);
+
+        // Resume background music
+        if (backgroundMusic != null)
+        {
+            backgroundMusic.UnPause();
+
+            if (!backgroundMusic.isPlaying)
+                backgroundMusic.Play();
+        }
     }
+
 
     public void ReturnToMainMenu()
     {
