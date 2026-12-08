@@ -20,6 +20,7 @@ public class GameUIController : MonoBehaviour
 
     [Header("Game Over")]
     [SerializeField] private GameObject gameOverPanel;
+    [SerializeField] private TMP_Text gameOverTitleText;
     [SerializeField] private TMP_Text finalScoreText;
     [SerializeField] private TMP_Text gameOverHighScoreText;
     [SerializeField] private Button gameOverRestartButton;
@@ -126,6 +127,8 @@ public class GameUIController : MonoBehaviour
         }
         if (highScoreText != null)
             highScoreText.text = "BEST\n" + gameManager.HighScore.ToString("000000");
+        if (gameOverTitleText != null)
+            gameOverTitleText.text = gameManager.IsWon ? "YOU WON" : "YOU LOST";
         if (finalScoreText != null)
             finalScoreText.text = "FINAL SCORE\n" + gameManager.Score.ToString("000000");
         if (gameOverHighScoreText != null)
