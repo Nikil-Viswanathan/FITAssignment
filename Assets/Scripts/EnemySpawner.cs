@@ -32,7 +32,7 @@ public class EnemySpawner : MonoBehaviour
         switch (DifficultyManager.SelectedDifficulty)
         {
             case DifficultyManager.Difficulty.Easy:
-                spawnInterval = 4f;
+                spawnInterval = 3.5f;
                 maxEnemies = 5;
                 break;
 

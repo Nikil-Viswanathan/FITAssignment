@@ -9,6 +9,7 @@ public class GameManager : MonoBehaviour
     [SerializeField, Min(1f)]
     private float gameLengthSeconds = 20f;
 
+    [SerializeField] private AudioSource backgroundMusic;
     public float TimeRemaining { get; private set; }
     public int Score { get; private set; }
     public int HighScore { get; private set; }
@@ -76,26 +77,32 @@ public class GameManager : MonoBehaviour
 
     public void PauseGame()
     {
-        if (IsGameOver || IsPaused)
-            return;
+    if (IsGameOver || IsPaused)
+        return;
 
-        IsPaused = true;
-        Time.timeScale = 0f;
+    IsPaused = true;
+    Time.timeScale = 0f;
 
-        if (enemySpawner != null)
-            enemySpawner.SetSpawningEnabled(false);
+    if (enemySpawner != null)
+        enemySpawner.SetSpawningEnabled(false);
+
+    if (backgroundMusic != null)
+        backgroundMusic.Pause();
     }
 
     public void ResumeGame()
     {
-        if (IsGameOver || !IsPaused)
-            return;
+    if (IsGameOver || !IsPaused)
+        return;
 
-        IsPaused = false;
-        Time.timeScale = 1f;
+    IsPaused = false;
+    Time.timeScale = 1f;
 
-        if (enemySpawner != null)
-            enemySpawner.SetSpawningEnabled(true);
+    if (enemySpawner != null)
+        enemySpawner.SetSpawningEnabled(true);
+
+    if (backgroundMusic != null)
+        backgroundMusic.UnPause();
     }
 
     public void RestartGame()

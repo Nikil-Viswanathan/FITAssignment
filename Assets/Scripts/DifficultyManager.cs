@@ -28,16 +28,16 @@ public class DifficultyManager : MonoBehaviour
         switch (SelectedDifficulty)
         {
             case Difficulty.Easy:
-                return 500;
+                return 400;
 
             case Difficulty.Medium:
-                return 1000;
+                return 600;
 
             case Difficulty.Hard:
-                return 2000;
+                return 1000;
 
             default:
-                return 1000;
+                return 600;
         }
     }
     }
