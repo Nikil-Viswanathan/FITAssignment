@@ -39,7 +39,7 @@ public class AlienHealth : MonoBehaviour
         isDead = true;
 
         if (GameManager.Instance != null)
-    GameManager.Instance.AddKill();
+GameManager.Instance.AddKill();
 
         if (enemySpawner != null)
             enemySpawner.EnemyDestroyed();

@@ -1346,13 +1346,10 @@ MonoBehaviour:
   - {fileID: 4768555016581589718, guid: 45a79917f2ce69b46be2e3f355f54703, type: 3}
   - {fileID: 6009357652254672575, guid: 747b6698c87bf9c4c9f9de0d6e61ffb2, type: 3}
   arCamera: {fileID: 1553500805}
-  anchorManager: {fileID: 1976924000}
   minDistance: 9
   maxDistance: 12
-  spawnRadius: 7
-  initialDelay: 3
-  spawnInterval: 2
-  maxEnemies: 8
+  spawnRadius: 10
+  initialDelay: 2
 --- !u!4 &807820611
 Transform:
   m_ObjectHideFlags: 0
@@ -1397,7 +1394,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ffc11d1271f84894ab8403c8c00820a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  gameLengthSeconds: 60
+  gameLengthSeconds: 20
 --- !u!4 &858288760
 Transform:
   m_ObjectHideFlags: 0
@@ -2458,14 +2455,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0, g: 0.95722234, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 51db11ea078173c44bec903b05e0379f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c660c904f66e90a488e29dbb4c2e397d, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
