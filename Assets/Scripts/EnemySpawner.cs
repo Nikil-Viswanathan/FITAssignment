@@ -10,9 +10,9 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private Camera arCamera;
 
     [Header("Spawn Settings")]
-    [SerializeField] private float minDistance = 9f;
-    [SerializeField] private float maxDistance = 12f;
-    [SerializeField] private float spawnRadius = 10f;
+    [SerializeField] private float minDistance = 12f;
+    [SerializeField] private float maxDistance = 15f;
+    [SerializeField] private float spawnRadius = 5f;
     [SerializeField] private float initialDelay = 2f;
     private float spawnInterval;
     private int maxEnemies;
@@ -32,18 +32,18 @@ public class EnemySpawner : MonoBehaviour
         switch (DifficultyManager.SelectedDifficulty)
         {
             case DifficultyManager.Difficulty.Easy:
-                spawnInterval = 3f;
+                spawnInterval = 4f;
                 maxEnemies = 5;
                 break;
 
             case DifficultyManager.Difficulty.Medium:
-                spawnInterval = 2f;
+                spawnInterval = 2.5f;
                 maxEnemies = 6;
                 break;
 
             case DifficultyManager.Difficulty.Hard:
-                spawnInterval = 1f;
-                maxEnemies = 10;
+                spawnInterval = 1.5f;
+                maxEnemies = 8;
                 break;
         }
 

@@ -1348,7 +1348,7 @@ MonoBehaviour:
   arCamera: {fileID: 1553500805}
   minDistance: 9
   maxDistance: 12
-  spawnRadius: 10
+  spawnRadius: 6
   initialDelay: 2
 --- !u!4 &807820611
 Transform:
