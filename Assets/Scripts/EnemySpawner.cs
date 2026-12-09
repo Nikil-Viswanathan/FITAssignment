@@ -29,6 +29,13 @@ public class EnemySpawner : MonoBehaviour
     // Apply difficulty selected in Main Menu
     private void ApplySelectedDifficulty()
     {
+        if (DifficultyManager.SelectedGameMode == DifficultyManager.GameMode.Endless)
+        {
+            spawnInterval = 0.5f;
+            maxEnemies = 1;
+            return;
+        }
+
         switch (DifficultyManager.SelectedDifficulty)
         {
             case DifficultyManager.Difficulty.Easy:
@@ -78,7 +85,10 @@ public class EnemySpawner : MonoBehaviour
 
     private IEnumerator SpawnRoutine()
     {
-        yield return new WaitForSeconds(initialDelay);
+        float delay = DifficultyManager.SelectedGameMode == DifficultyManager.GameMode.Endless
+            ? 0f
+            : initialDelay;
+        yield return new WaitForSeconds(delay);
 
         while (true)
         {
@@ -151,6 +161,15 @@ public class EnemySpawner : MonoBehaviour
     public void EnemyDestroyed()
     {
         currentEnemies = Mathf.Max(0, currentEnemies - 1);
+
+        GameManager manager = GameManager.Instance;
+        if (DifficultyManager.SelectedGameMode == DifficultyManager.GameMode.Endless &&
+            spawningEnabled &&
+            !isSpawning &&
+            (manager == null || (!manager.IsPaused && !manager.IsGameOver)))
+        {
+            SpawnEnemy();
+        }
     }
 
     public void SetSpawningEnabled(bool enabled)

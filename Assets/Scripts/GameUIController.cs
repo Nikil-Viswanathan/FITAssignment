@@ -9,6 +9,7 @@ public class GameUIController : MonoBehaviour
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private TMP_Text timerText;
     [SerializeField] private TMP_Text highScoreText;
+    [SerializeField] private TMP_Text accuracyText;
     [SerializeField] private Button shootButton;
     [SerializeField] private Button pauseButton;
 
@@ -122,11 +123,32 @@ public class GameUIController : MonoBehaviour
             scoreText.text = "SCORE\n" + gameManager.Score.ToString("000000");
         if (timerText != null)
         {
-            int seconds = Mathf.CeilToInt(gameManager.TimeRemaining);
-            timerText.text = string.Format("{0:00}:{1:00}", seconds / 60, seconds % 60);
+            if (gameManager.IsEndless)
+            {
+                timerText.text = "ENDLESS";
+            }
+            else
+            {
+                int seconds = Mathf.CeilToInt(gameManager.TimeRemaining);
+                timerText.text = string.Format("{0:00}:{1:00}", seconds / 60, seconds % 60);
+            }
         }
         if (highScoreText != null)
             highScoreText.text = "BEST\n" + gameManager.HighScore.ToString("000000");
+        if (accuracyText != null)
+        {
+            bool showAccuracy = GameManager.AccuracyTrackerEnabled;
+            if (accuracyText.gameObject.activeSelf != showAccuracy)
+                accuracyText.gameObject.SetActive(showAccuracy);
+
+            if (showAccuracy)
+            {
+                string accuracy = gameManager.ShotsFiredThisGame == 0
+                    ? "--%"
+                    : gameManager.AccuracyThisGame.ToString("F1") + "%";
+                accuracyText.text = "ACCURACY\n" + accuracy;
+            }
+        }
         if (gameOverTitleText != null)
             gameOverTitleText.text = gameManager.IsWon ? "YOU WON" : "YOU LOST";
         if (finalScoreText != null)

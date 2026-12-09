@@ -10,6 +10,20 @@ public class GunShoot : MonoBehaviour
         Automatic
     }
 
+    public const string FireModePreferenceKey = "GunFireMode";
+
+    public static FireMode SelectedFireMode
+    {
+        get
+        {
+            return PlayerPrefs.GetInt(
+                FireModePreferenceKey,
+                (int)FireMode.TapToShoot) == (int)FireMode.Automatic
+                ? FireMode.Automatic
+                : FireMode.TapToShoot;
+        }
+    }
+
     [Header("Firing Mode")]
     public FireMode fireMode = FireMode.TapToShoot;
     [SerializeField] private bool shootingEnabled = true;
@@ -19,7 +33,7 @@ public class GunShoot : MonoBehaviour
 
     [Header("Shooting")]
     public float range = 100f;
-    public float fireRate = 1f;
+    public float automaticFireInterval = 0.2f;
     public int damage = 1;
     public LayerMask hitLayers = ~0;
 
@@ -42,14 +56,16 @@ public class GunShoot : MonoBehaviour
 
     private float nextFireTime;
     private Vector3 originalPosition;
-    private Vector3 targetPosition;
+    private float recoilOffset;
+    private float recoilVelocity;
 
     private Coroutine tracerCoroutine;
 
     void Start()
     {
+        fireMode = SelectedFireMode;
+
         originalPosition = transform.localPosition;
-        targetPosition = originalPosition;
 
         if (bulletLine != null)
         {
@@ -61,29 +77,28 @@ public class GunShoot : MonoBehaviour
     }
 
     private void Update()
-{
-    HandleRecoil();
-
-    // Detect touch anywhere on the screen
-    if (Touchscreen.current != null)
     {
-        var touch = Touchscreen.current.primaryTouch;
+        HandleRecoil();
 
-        if (touch.press.wasPressedThisFrame)
+        bool fireRequested = false;
+        if (Touchscreen.current != null)
         {
-            Fire();
+            var touch = Touchscreen.current.primaryTouch;
+            fireRequested |= fireMode == FireMode.Automatic
+                ? touch.press.isPressed
+                : touch.press.wasPressedThisFrame;
         }
+
+        if (Mouse.current != null)
+        {
+            fireRequested |= fireMode == FireMode.Automatic
+                ? Mouse.current.leftButton.isPressed
+                : Mouse.current.leftButton.wasPressedThisFrame;
+        }
+
+        if (fireRequested)
+            Fire();
     }
-
-    // Mouse click support for Unity Editor
-    if (Mouse.current != null &&
-        Mouse.current.leftButton.wasPressedThisFrame)
-    {
-        Fire();
-    }
-}
-
-
 
     public void SetShootingMode(bool enabled)
     {
@@ -99,20 +114,21 @@ public class GunShoot : MonoBehaviour
     private void Fire()
     {
         GameManager manager = GameManager.Instance;
+        bool isAutomatic = fireMode == FireMode.Automatic;
         if (!shootingEnabled || Time.timeScale <= 0f ||
             (manager != null && (manager.IsPaused || manager.IsGameOver)) ||
-            Time.time < nextFireTime || arCamera == null)
+            (isAutomatic && Time.time < nextFireTime) ||
+            arCamera == null)
             return;
 
-        nextFireTime = Time.time + fireRate;
+        if (isAutomatic)
+            nextFireTime = Time.time + automaticFireInterval;
 
-        // Recoil
-        targetPosition = originalPosition -
-                         new Vector3(0, 0, recoilAmount);
+        TriggerRecoil();
 
         // Shooting sound
         if (shootingSound != null)
-            shootingSound.Play();
+            shootingSound.PlayOneShot(shootingSound.clip);
 
         // Muzzle flash
        if (muzzleFlashPrefab != null && muzzlePoint != null)
@@ -150,6 +166,7 @@ public class GunShoot : MonoBehaviour
         );
 
         Vector3 endPoint = ray.origin + ray.direction * range;
+        bool hitAlien = false;
 
         // Detect objects hit by the ray
         if (Physics.Raycast(
@@ -167,6 +184,7 @@ public class GunShoot : MonoBehaviour
 
             if (alien != null)
             {
+                hitAlien = true;
                 alien.TakeDamage(damage);
             }
 
@@ -181,6 +199,13 @@ public class GunShoot : MonoBehaviour
 
                 Destroy(effect, 3f);
             }
+        }
+
+        if (manager != null)
+        {
+            manager.RecordShot(fireMode, hitAlien);
+            if (!hitAlien)
+                manager.RecordMiss();
         }
 
         // Display bullet tracer
@@ -203,18 +228,23 @@ public class GunShoot : MonoBehaviour
 
     void HandleRecoil()
     {
-        transform.localPosition = Vector3.Lerp(
-            transform.localPosition,
-            targetPosition,
-            Time.deltaTime * recoilSpeed
-        );
+        float smoothTime = 1f / Mathf.Max(recoilSpeed, 0.01f);
+        recoilOffset = Mathf.SmoothDamp(
+            recoilOffset,
+            0f,
+            ref recoilVelocity,
+            smoothTime);
+        transform.localPosition =
+            originalPosition - Vector3.forward * recoilOffset;
+    }
 
-        if (Vector3.Distance(
-            transform.localPosition,
-            targetPosition) < 0.01f)
-        {
-            targetPosition = originalPosition;
-        }
+    private void TriggerRecoil()
+    {
+        float shotRecoil = Mathf.Max(0f, recoilAmount);
+        recoilOffset = Mathf.Min(
+            recoilOffset + shotRecoil,
+            shotRecoil * 3f);
+        recoilVelocity = 0f;
     }
 
 

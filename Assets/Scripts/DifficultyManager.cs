@@ -4,11 +4,13 @@ using UnityEngine.UI;
 public class DifficultyManager : MonoBehaviour
 {
     public enum Difficulty { Easy, Medium, Hard }
+    public enum GameMode { Timed, Endless, NoMiss }
 
     [Header("Difficulty Buttons")]
     [SerializeField] private Button easyButton;
     [SerializeField] private Button mediumButton;
     [SerializeField] private Button hardButton;
+    [SerializeField] private Button endlessButton;
 
     [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color selectedColor = Color.green;
@@ -21,6 +23,10 @@ public class DifficultyManager : MonoBehaviour
                 "Difficulty", (int)Difficulty.Medium);
         }
     }
+
+    public static GameMode SelectedGameMode =>
+        (GameMode)PlayerPrefs.GetInt("GameMode", (int)GameMode.Timed);
+
     public static int TargetScore
     {
     get
@@ -49,19 +55,34 @@ public class DifficultyManager : MonoBehaviour
     public void SelectEasy() => SetDifficulty(Difficulty.Easy);
     public void SelectMedium() => SetDifficulty(Difficulty.Medium);
     public void SelectHard() => SetDifficulty(Difficulty.Hard);
+    public void SelectEndless()
+    {
+        PlayerPrefs.SetInt("GameMode", (int)GameMode.Endless);
+        PlayerPrefs.Save();
+        UpdateButtonVisuals();
+    }
+    public void SelectNoMiss()
+    {
+        PlayerPrefs.SetInt("GameMode", (int)GameMode.NoMiss);
+        PlayerPrefs.Save();
+        UpdateButtonVisuals();
+    }
 
     private void SetDifficulty(Difficulty difficulty)
     {
         PlayerPrefs.SetInt("Difficulty", (int)difficulty);
+        PlayerPrefs.SetInt("GameMode", (int)GameMode.Timed);
         PlayerPrefs.Save();
         UpdateButtonVisuals();
     }
 
     private void UpdateButtonVisuals()
     {
-        SetButtonColor(easyButton, SelectedDifficulty == Difficulty.Easy);
-        SetButtonColor(mediumButton, SelectedDifficulty == Difficulty.Medium);
-        SetButtonColor(hardButton, SelectedDifficulty == Difficulty.Hard);
+        bool isTimedMode = SelectedGameMode == GameMode.Timed;
+        SetButtonColor(easyButton, isTimedMode && SelectedDifficulty == Difficulty.Easy);
+        SetButtonColor(mediumButton, isTimedMode && SelectedDifficulty == Difficulty.Medium);
+        SetButtonColor(hardButton, isTimedMode && SelectedDifficulty == Difficulty.Hard);
+        SetButtonColor(endlessButton, SelectedGameMode == GameMode.Endless);
     }
 
     private void SetButtonColor(Button button, bool selected)
